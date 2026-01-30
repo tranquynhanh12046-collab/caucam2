@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử thách: Truy tìm câu cảm - Lớp 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fdfcf0;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid transparent;
+        }
+
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+
+        .section-title {
+            padding: 15px 24px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        /* Pastel Theme Colors */
+        .bg-mint { background-color: #e6fffa; border-bottom: 5px solid #81e6d9; color: #2c7a7b; }
+        .bg-pink { background-color: #fff5f7; border-bottom: 5px solid #feb2b2; color: #9b2c2c; }
+        .bg-purple { background-color: #faf5ff; border-bottom: 5px solid #d6bcfa; color: #553c9a; }
+        .bg-blue { background-color: #ebf8ff; border-bottom: 5px solid #90cdf4; color: #2c5282; }
+        .bg-yellow { background-color: #fffff0; border-bottom: 5px solid #faf089; color: #744210; }
+
+        /* Drag & Drop Styles */
+        .drop-zone {
+            min-height: 160px;
+            border: 4px dashed #e2e8f0;
+            border-radius: 25px;
+            padding: 20px;
+            background: #fcfcfc;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .drop-zone.dragover {
+            border-color: #4fd1c5;
+            background: #f0fff4;
+            transform: scale(1.03);
+        }
+
+        .drag-item {
+            cursor: grab;
+            background: #ffffff;
+            border: 2px solid #edf2f7;
+            padding: 12px 20px;
+            margin: 8px;
+            border-radius: 16px;
+            display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .drag-item:hover { transform: rotate(-2deg) scale(1.05); border-color: #cbd5e0; }
+        .drag-item:active { cursor: grabbing; transform: scale(0.95); }
+
+        /* Feedback States */
+        .correct-border { border-color: #48bb78 !important; background-color: #f0fff4 !important; }
+        .incorrect-border { border-color: #f56565 !important; background-color: #fff5f5 !important; }
+        .ans-hint { font-size: 0.95rem; color: #e53e3e; margin-top: 10px; font-weight: 700; display: none; padding-left: 10px; border-left: 4px solid #f56565; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .info-input {
+            border: 3px solid #edf2f7;
+            border-radius: 18px;
+            padding: 12px 20px;
+            outline: none;
+            transition: all 0.3s;
+            font-weight: 700;
+            width: 100%;
+        }
+        .info-input:focus { border-color: #f687b3; background-color: #fff5f7; }
+
+        /* Floating header */
+        .float-header { animation: float 4s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .btn-grad {
+            background-image: linear-gradient(to right, #f687b3 0%, #f6ad55 51%, #f687b3 100%);
+            transition: 0.5s;
+            background-size: 200% auto;
+            box-shadow: 0 0 20px #eee;
+        }
+        .btn-grad:hover { background-position: right center; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="float-header inline-block">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-pink-500 mb-2 drop-shadow-md">🔍 TRUY TÌM CÂU CẢM 🕵️‍♀️</h1>
+            </div>
+            <p class="text-2xl text-purple-600 font-bold mb-8">Thử thách Thám tử Nhí Lớp 4</p>
+            
+            <!-- Student Info -->
+            <div class="grid md:grid-cols-2 gap-6 mb-10">
+                <div class="card p-6 border-b-8 border-pink-200">
+                    <label class="block mb-2 font-bold text-pink-600 text-left">🕵️ Tên Thám tử:</label>
+                    <input type="text" id="name" class="info-input text-lg" placeholder="Nhập tên của con...">
+                </div>
+                <div class="card p-6 border-b-8 border-purple-200">
+                    <label class="block mb-2 font-bold text-purple-600 text-left">🏫 Lớp (Đội):</label>
+                    <input type="text" id="class" class="info-input text-lg" placeholder="Ví dụ: 4A1">
+                </div>
+            </div>
+
+            <div class="flex justify-center items-center gap-6">
+                <div class="bg-blue-50 text-blue-600 px-8 py-3 rounded-2xl font-black shadow-inner border-2 border-blue-200 flex items-center gap-2">
+                    ⏱️ 15 Phút
+                </div>
+                <div id="timer" class="bg-red-50 text-red-600 px-8 py-3 rounded-2xl font-black shadow-inner border-2 border-red-200">
+                    15:00
+                </div>
+            </div>
+        </header>
+
+        <form id="worksheet">
+            <!-- A. KÉO THẢ -->
+            <section class="card mb-12 overflow-hidden" id="section-a">
+                <div class="section-title bg-mint">
+                    <span class="text-3xl">💼</span> A. PHÂN LOẠI MANH MỐI (10 điểm)
+                </div>
+                <div class="p-8">
+                    <p class="mb-6 text-gray-700 font-bold text-lg italic">Kéo các thẻ câu vào đúng loại vali nhé:</p>
+                    
+                    <div id="drag-source" class="flex flex-wrap p-6 bg-teal-50 rounded-3xl mb-10 border-4 border-dashed border-teal-200">
+                        <div class="drag-item" draggable="true" id="d1" data-ans="true">“Những bông hoa đẹp quá!”</div>
+                        <div class="drag-item" draggable="true" id="d2" data-ans="false">“Em là học sinh lớp 4.”</div>
+                        <div class="drag-item" draggable="true" id="d3" data-ans="true">“Cuốn sách này hay lắm!”</div>
+                        <div class="drag-item" draggable="true" id="d4" data-ans="false">“Bạn Lan đang đọc sách.”</div>
+                        <div class="drag-item" draggable="true" id="d5" data-ans="true">“Trời ơi, bài toán khó thật!”</div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="font-black text-teal-600 mb-4 text-xl flex items-center justify-center gap-2">
+                                💖 Vali CÂU CẢM
+                            </h3>
+                            <div class="drop-zone" id="zone-true"></div>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-slate-500 mb-4 text-xl flex items-center justify-center gap-2">
+                                📝 Vali CÂU KHÁC
+                            </h3>
+                            <div class="drop-zone" id="zone-false"></div>
+                        </div>
+                    </div>
+                    <div class="ans-hint" id="hint-a">💡 Đáp án đúng: Ba câu có từ "quá", "lắm", "thật" là câu cảm.</div>
+                </div>
+            </section>
+
+            <!-- B. NỐI -->
+            <section class="card mb-12 overflow-hidden" id="section-b">
+                <div class="section-title bg-purple">
+                    <span class="text-3xl">🌈</span> B. GIẢI MÃ CẢM XÚC (20 điểm)
+                </div>
+                <div class="p-8 space-y-5">
+                    <p class="mb-4 text-gray-700 font-bold italic">Chọn cảm xúc đúng cho mỗi câu:</p>
+                    <div class="grid gap-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-5 bg-white border-2 border-purple-100 rounded-3xl shadow-sm row-match" data-ans="sung-suong">
+                            <span class="text-xl font-bold text-purple-800">1. “A, mẹ đã về!”</span>
+                            <select class="mt-3 md:mt-0 p-3 rounded-2xl border-2 border-purple-200 outline-none font-bold text-purple-600">
+                                <option value="">--- Chọn cảm xúc ---</option>
+                                <option value="sung-suong">Sung sướng</option>
+                                <option value="nguong-mo">Ngưỡng mộ</option>
+                                <option value="bat-ngo">Bất ngờ</option>
+                                <option value="so-hai">Sợ hãi</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-5 bg-white border-2 border-purple-100 rounded-3xl shadow-sm row-match" data-ans="nguong-mo">
+                            <span class="text-xl font-bold text-purple-800">2. “Bạn Hoàng giỏi quá!”</span>
+                            <select class="mt-3 md:mt-0 p-3 rounded-2xl border-2 border-purple-200 outline-none font-bold text-purple-600">
+                                <option value="">--- Chọn cảm xúc ---</option>
+                                <option value="sung-suong">Sung sướng</option>
+                                <option value="nguong-mo">Ngưỡng mộ</option>
+                                <option value="bat-ngo">Bất ngờ</option>
+                                <option value="so-hai">Sợ hãi</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-5 bg-white border-2 border-purple-100 rounded-3xl shadow-sm row-match" data-ans="bat-ngo">
+                            <span class="text-xl font-bold text-purple-800">3. “Căn phòng vắng vẻ quá!”</span>
+                            <select class="mt-3 md:mt-0 p-3 rounded-2xl border-2 border-purple-200 outline-none font-bold text-purple-600">
+                                <option value="">--- Chọn cảm xúc ---</option>
+                                <option value="sung-suong">Sung sướng</option>
+                                <option value="nguong-mo">Ngưỡng mộ</option>
+                                <option value="bat-ngo">Bất ngờ</option>
+                                <option value="so-hai">Sợ hãi</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col md:flex-row md:items-center justify-between p-5 bg-white border-2 border-purple-100 rounded-3xl shadow-sm row-match" data-ans="so-hai">
+                            <span class="text-xl font-bold text-purple-800">4. “Trời ơi, con sợ quá!”</span>
+                            <select class="mt-3 md:mt-0 p-3 rounded-2xl border-2 border-purple-200 outline-none font-bold text-purple-600">
+                                <option value="">--- Chọn cảm xúc ---</option>
+                                <option value="sung-suong">Sung sướng</option>
+                                <option value="nguong-mo">Ngưỡng mộ</option>
+                                <option value="bat-ngo">Bất ngờ</option>
+                                <option value="so-hai">Sợ hãi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ans-hint" id="hint-b">💡 Đáp án: 1-Sung sướng, 2-Ngưỡng mộ, 3-Bất ngờ, 4-Sợ hãi.</div>
+                </div>
+            </section>
+
+            <!-- C. TRẮC NGHIỆM -->
+            <section class="card mb-12 overflow-hidden" id="section-c">
+                <div class="section-title bg-blue">
+                    <span class="text-3xl">🕵️‍♂️</span> C. TRUY TÌM ĐÁP ÁN (20 điểm)
+                </div>
+                <div class="p-8 space-y-10">
+                    <div class="q-block p-6 rounded-3xl border-2 border-transparent transition-all" data-ans="b">
+                        <p class="font-black text-xl mb-6 text-blue-800">Câu 1: Câu nào dưới đây là câu cảm?</p>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c1" value="a" class="mr-4"> A. Trời sắp mưa.
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c1" value="b" class="mr-4"> B. Trời nóng quá!
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c1" value="c" class="mr-4"> C. Trời có nắng.
+                            </label>
+                        </div>
+                        <div class="ans-hint mt-4">👉 Đáp án đúng là B.</div>
+                    </div>
+                    <div class="q-block p-6 rounded-3xl border-2 border-transparent transition-all" data-ans="quá">
+                        <p class="font-black text-xl mb-6 text-blue-800">Câu 2: Trong câu cảm thường có từ ngữ nào?</p>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c2" value="quá" class="mr-4"> A. quá
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c2" value="là" class="mr-4"> B. là
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c2" value="thì" class="mr-4"> C. thì
+                            </label>
+                        </div>
+                        <div class="ans-hint mt-4">👉 Đáp án đúng là A.</div>
+                    </div>
+                    <div class="q-block p-6 rounded-3xl border-2 border-transparent transition-all" data-ans="than">
+                        <p class="font-black text-xl mb-6 text-blue-800">Câu 3: Dấu câu kết thúc câu cảm là?</p>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c3" value="chấm" class="mr-4"> A. Dấu chấm (.)
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c3" value="hỏi" class="mr-4"> B. Dấu hỏi (?)
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c3" value="than" class="mr-4"> C. Dấu than (!)
+                            </label>
+                        </div>
+                        <div class="ans-hint mt-4">👉 Đáp án đúng là C.</div>
+                    </div>
+                    <div class="q-block p-6 rounded-3xl border-2 border-transparent transition-all" data-ans="nguong-mo">
+                        <p class="font-black text-xl mb-6 text-blue-800">Câu 4: “Cuốn truyện này hay lắm!” bộc lộ cảm xúc gì?</p>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c4" value="nguong-mo" class="mr-4"> A. Ngưỡng mộ
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c4" value="buồn" class="mr-4"> B. Buồn bã
+                            </label>
+                            <label class="p-5 border-2 rounded-2xl cursor-pointer hover:bg-blue-50 transition flex items-center font-bold">
+                                <input type="radio" name="c4" value="sợ" class="mr-4"> C. Sợ hãi
+                            </label>
+                        </div>
+                        <div class="ans-hint mt-4">👉 Đáp án đúng là A.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- D. ĐÚNG SAI -->
+            <section class="card mb-12 overflow-hidden" id="section-d">
+                <div class="section-title bg-pink">
+                    <span class="text-3xl">⚖️</span> D. PHÂN ĐỊNH ĐÚNG SAI (20 điểm)
+                </div>
+                <div class="p-8">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="text-pink-600">
+                                <tr class="border-b-4 border-pink-50">
+                                    <th class="py-4 px-6 text-lg">Khẳng định</th>
+                                    <th class="py-4 px-6 text-center text-lg">Đúng</th>
+                                    <th class="py-4 px-6 text-center text-lg">Sai</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-2 divide-pink-50 text-gray-700">
+                                <tr class="row-tf" data-ans="sai">
+                                    <td class="py-5 px-6 font-bold text-lg">1. Câu cảm dùng để kể lại sự việc.</td>
+                                    <td class="text-center"><input type="radio" name="d1" value="dung"></td>
+                                    <td class="text-center"><input type="radio" name="d1" value="sai"></td>
+                                </tr>
+                                <tr class="row-tf" data-ans="dung">
+                                    <td class="py-5 px-6 font-bold text-lg">2. Câu cảm dùng để bộc lộ cảm xúc.</td>
+                                    <td class="text-center"><input type="radio" name="d2" value="dung"></td>
+                                    <td class="text-center"><input type="radio" name="d2" value="sai"></td>
+                                </tr>
+                                <tr class="row-tf" data-ans="dung">
+                                    <td class="py-5 px-6 font-bold text-lg">3. Cuối câu cảm thường có dấu !</td>
+                                    <td class="text-center"><input type="radio" name="d3" value="dung"></td>
+                                    <td class="text-center"><input type="radio" name="d3" value="sai"></td>
+                                </tr>
+                                <tr class="row-tf" data-ans="sai">
+                                    <td class="py-5 px-6 font-bold text-lg">4. “Bạn Nam học giỏi.” là câu cảm.</td>
+                                    <td class="text-center"><input type="radio" name="d4" value="dung"></td>
+                                    <td class="text-center"><input type="radio" name="d4" value="sai"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="ans-hint" id="hint-d">💡 Đáp án: 1-Sai, 2-Đúng, 3-Đúng, 4-Sai.</div>
+                </div>
+            </section>
+
+            <!-- E. TÌNH HUỐNG -->
+            <section class="card mb-16 overflow-hidden" id="section-e">
+                <div class="section-title bg-yellow">
+                    <span class="text-3xl">💡</span> E. SÁNG TÁC CÂU CẢM (30 điểm)
+                </div>
+                <div class="p-8">
+                    <div class="bg-yellow-50 p-8 rounded-[30px] border-l-8 border-yellow-400 mb-8 shadow-sm">
+                        <p class="text-gray-800 text-xl font-bold italic leading-relaxed">
+                            🎬 Tình huống: Hôm nay con được cô giáo khen trước cả lớp vì làm bài rất tốt. Hãy viết 1 câu cảm phù hợp nhé!
+                        </p>
+                    </div>
+                    <textarea id="text-e" rows="3" class="w-full p-6 border-4 border-yellow-100 rounded-[35px] outline-none focus:border-yellow-300 text-2xl font-bold text-yellow-900 shadow-inner" placeholder="Nhập câu của con..."></textarea>
+                    <div class="ans-hint" id="hint-e">🎁 Gợi ý: "Ôi, em vui quá!", "Thật là hạnh phúc quá!"</div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col md:flex-row gap-8 justify-center pb-32">
+                <button type="button" onclick="handleNopBai()" class="btn-grad text-white font-black py-6 px-16 rounded-[40px] text-4xl shadow-2xl transform transition active:scale-90 flex items-center justify-center gap-4">
+                    🎉 NỘP BÀI
+                </button>
+                <button type="button" onclick="handleReset()" class="bg-white border-4 border-slate-200 text-slate-500 font-black py-6 px-12 rounded-[40px] text-3xl shadow-xl transform transition hover:bg-slate-50 active:scale-95 flex items-center justify-center gap-3">
+                    🔄 LÀM LẠI
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Result Modal (Removed GIF) -->
+    <div id="result-modal" class="modal">
+        <div class="bg-white p-12 rounded-[60px] max-w-xl w-full text-center shadow-[0_30px_60px_rgba(0,0,0,0.2)] relative mx-4">
+            <h2 class="text-4xl font-black mb-6" id="res-title"></h2>
+            <div id="res-score" class="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-yellow-500 mb-6"></div>
+            <p id="res-comment" class="text-2xl font-bold text-purple-600 mb-10 leading-relaxed"></p>
+            
+            <button onclick="closeModal()" class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white font-black py-5 rounded-[30px] text-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                🔍 KIỂM TRA LẠI BÀI LÀM
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSfx(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (type === 'win') {
+                osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1046, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            }
+        }
+
+        let timeLeft = 15 * 60;
+        const timerInterval = setInterval(() => {
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (--timeLeft < 0) { clearInterval(timerInterval); handleNopBai(); }
+        }, 1000);
+
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.addEventListener('dragstart', (e) => e.dataTransfer.setData('text', item.id));
+        });
+        document.querySelectorAll('.drop-zone, #drag-source').forEach(zone => {
+            zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault(); zone.classList.remove('dragover');
+                const id = e.dataTransfer.getData('text');
+                const el = document.getElementById(id);
+                if (el) zone.appendChild(el);
+            });
+        });
+
+        function handleNopBai() {
+            const name = document.getElementById('name').value.trim();
+            if(!name) { alert("Con chưa nhập tên thám tử kìa!"); return; }
+
+            clearInterval(timerInterval);
+            let total = 0;
+
+            // A (10đ)
+            const zoneTrue = document.getElementById('zone-true').querySelectorAll('.drag-item');
+            let aScore = 0;
+            zoneTrue.forEach(item => { aScore += (item.dataset.ans === 'true') ? 3.34 : -2; });
+            total += Math.max(0, Math.min(10, aScore));
+
+            // B (20đ)
+            document.querySelectorAll('.row-match').forEach(row => {
+                const sel = row.querySelector('select');
+                if(sel.value === row.dataset.ans) { total += 5; row.classList.add('correct-border'); }
+                else row.classList.add('incorrect-border');
+            });
+
+            // C (20đ)
+            document.querySelectorAll('.q-block').forEach(q => {
+                const radio = q.querySelector('input:checked');
+                if(radio && radio.value === q.dataset.ans) { total += 5; q.classList.add('correct-border'); }
+                else q.classList.add('incorrect-border');
+            });
+
+            // D (20đ)
+            document.querySelectorAll('.row-tf').forEach(row => {
+                const radio = row.querySelector('input:checked');
+                if(radio && radio.value === row.dataset.ans) total += 5;
+                else row.classList.add('bg-red-50');
+            });
+
+            // E (30đ)
+            const textE = document.getElementById('text-e').value.trim();
+            const keywords = ['quá', 'lắm', 'thật', 'ôi', 'trời', 'sướng', 'vui', 'hạnh phúc'];
+            const hasKeyword = keywords.some(k => textE.toLowerCase().includes(k));
+            if(textE.includes('!') && hasKeyword && textE.length > 5) { total += 30; document.getElementById('section-e').classList.add('correct-border'); }
+            else document.getElementById('section-e').classList.add('incorrect-border');
+
+            const score = Math.round(total / 10 * 10) / 10;
+            showResult(score);
+            document.querySelectorAll('.ans-hint').forEach(h => h.style.display = 'block');
+        }
+
+        function showResult(score) {
+            const modal = document.getElementById('result-modal');
+            const scoreEl = document.getElementById('res-score');
+            const titleEl = document.getElementById('res-title');
+            const commentEl = document.getElementById('res-comment');
+
+            scoreEl.innerText = `${score}/10`;
+            if(score >= 9) {
+                playSfx('win');
+                titleEl.innerText = "🏆 QUÁ XUẤT SẮC! 🏆";
+                commentEl.innerText = "Tuyệt vời! Con có đôi mắt thám tử thật tinh tường!";
+            } else if(score >= 7) {
+                playSfx('win');
+                titleEl.innerText = "⭐ TUYỆT VỜI! ⭐";
+                commentEl.innerText = "Con làm bài rất tốt, phát huy nhé!";
+            } else if(score >= 5) {
+                playSfx('fail');
+                titleEl.innerText = "💪 CỐ GẮNG LÊN! 💪";
+                commentEl.innerText = "Con cần làm bài cẩn thận hơn một chút nhé!";
+            } else {
+                playSfx('fail');
+                titleEl.innerText = "📖 CẦN ÔN TẬP KĨ! 📖";
+                commentEl.innerText = "Con hãy ôn tập lại bài và thử lại nhé!";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('result-modal').style.display = 'none'; window.scrollTo({ top: 500, behavior: 'smooth' }); }
+        function handleReset() { if(confirm("Con muốn làm lại từ đầu à?")) location.reload(); }
+    </script>
+</body>
+</html>
